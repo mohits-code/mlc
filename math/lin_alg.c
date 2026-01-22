@@ -113,3 +113,70 @@ matrix* mat_sub(matrix* A, matrix* B){
     return C;
 }
 
+matrix* mat_elem_mult(matrix* A, matrix* B){
+    if (A->cols != B->cols || A->rows != B->rows) return NULL;
+
+    size_t c = A->cols;
+    size_t r = A->rows;
+    matrix* C = mat_make(A->rows, A->cols);
+    if (C == NULL) return NULL;
+
+    for (size_t i = 0; i < r * c; i++){
+        C->data[i] = A->data[i] * B->data[i];
+    }
+
+    return C;
+}
+
+float mat_sum(matrix* mat){
+    float sum = 0.0f;
+    for (size_t i = 0; i < mat->cols * mat->rows; i++){
+        sum += mat->data[i];
+    }
+    return sum;
+}
+
+void mat_scale_mult(matrix* mat, float scalar){
+    for (size_t i = 0; i < mat->rows * mat->cols; i++){
+        mat->data[i] *= scalar;
+    }
+}
+
+void mat_add_bias(matrix* mat, matrix* vec){
+    if (vec->rows != 1 || mat->cols != vec->cols) {
+        fprintf(stderr, "shape mismatch for add bias");
+        exit(1);
+    }
+
+    for (size_t i = 0; i < mat->rows; i++){
+        float* row_ptr = &mat->data[i * mat->cols];
+        float* v_ptr = vec->data;
+
+        for (size_t j = 0; j < mat->cols; j++){
+            row_ptr[j] += v_ptr[j];
+        }
+    }
+}
+
+void mat_app_fnc(matrix* mat, float (*fnc)(float)){
+    for (size_t i = 0; i< mat->cols * mat->rows; i++){
+        mat->data[i] = fnc(mat->data[i]);
+    }
+}
+
+void mat_print(matrix* m) {
+    printf("Matrix (%zu x %zu):\n", m->rows, m->cols);
+    for (size_t i = 0; i < m->rows; i++) {
+        for (size_t j = 0; j < m->cols; j++) {
+            printf("%8.3f ", m->data[IDX(m, i, j)]);
+        }
+        printf("\n");
+    }
+    printf("\n");
+}
+
+void mat_randomize(matrix* mat){
+    for (size_t i = 0; i < mat->cols * mat->rows; i++){
+        mat->data[i] = ((float)rand() / RAND_MAX) - .5f;
+    }
+}
