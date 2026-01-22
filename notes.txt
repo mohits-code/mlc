@@ -1,0 +1,17 @@
+lin alg
+
+struct matrix
+
+mat_make
+
+mat_free
+
+mat_set
+
+mat_get
+
+mat_zeroes
+
+mat_mul
+
+mat_tp
