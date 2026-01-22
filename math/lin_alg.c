@@ -1,6 +1,7 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #define IDX(m, r, c) ((r) * (m)->cols + (c))
 
@@ -25,7 +26,7 @@ void mat_free(matrix* mat){
 }
 
 void mat_set(matrix* mat, size_t row, size_t col, float val){
-    if (0 > row || row >= mat->rows || 0 > col || col >= mat->cols){
+    if (row >= mat->rows || col >= mat->cols){
         fprintf(stderr, "Error: Index OOB");
         exit(1);
     }
@@ -33,7 +34,7 @@ void mat_set(matrix* mat, size_t row, size_t col, float val){
 }
 
 float mat_get(matrix* mat, size_t row, size_t col){
-    if (0 > row || row >= mat->rows || 0 > col || col >= mat->cols){
+    if (row >= mat->rows || col >= mat->cols){
         fprintf(stderr, "Error: Index OOB");
         exit(1);
     }
@@ -53,6 +54,62 @@ matrix* mat_mult(matrix* A, matrix* B){
             }
         }
     }
+    return C;
+}
+
+matrix* mat_tp(matrix* mat){
+    size_t c = mat->cols;
+    size_t r = mat->rows;
+    matrix* tp = mat_make(c, r);
+    if (tp == NULL) return NULL;
+
+    for (size_t i = 0; i < c; i++){
+        for (size_t j = 0; j < r; j++){
+            mat_set(tp, i, j, mat->data[IDX(mat, j, i)]);
+        }
+    }
+
+    return tp;
+}
+
+matrix* mat_copy(matrix* mat){
+    size_t c = mat->cols;
+    size_t r = mat->rows;
+    matrix* cp = mat_make(r, c);
+    if (cp == NULL) return NULL;
+
+    memcpy(cp->data, mat->data, sizeof(float) * c * r);
+
+    return cp;
+}
+
+matrix* mat_add(matrix* A, matrix* B){
+    if (A->cols != B->cols || A->rows != B->rows) return NULL;
+
+    size_t c = A->cols;
+    size_t r = A->rows;
+    matrix* C = mat_make(A->rows, A->cols);
+    if (C == NULL) return NULL;
+
+    for (size_t i = 0; i < r * c; i++){
+        C->data[i] = A->data[i] + B->data[i];
+    }
 
     return C;
 }
+
+matrix* mat_sub(matrix* A, matrix* B){
+    if (A->cols != B->cols || A->rows != B->rows) return NULL;
+
+    size_t c = A->cols;
+    size_t r = A->rows;
+    matrix* C = mat_make(A->rows, A->cols);
+    if (C == NULL) return NULL;
+
+    for (size_t i = 0; i < r * c; i++){
+        C->data[i] = A->data[i] - B->data[i];
+    }
+
+    return C;
+}
+
