@@ -41,7 +41,7 @@ float mat_get(matrix* mat, size_t row, size_t col){
     return mat->data[IDX(mat, row, col)];
 }
 
-matrix* mat_mult(matrix* A, matrix* B){
+matrix* mat_mult(matrix* restrict A, matrix* restrict B){
     if (A->cols != B->rows) return NULL;
     matrix* C = mat_make(A->rows, B->cols);
     if (C == NULL) return NULL;
@@ -49,8 +49,12 @@ matrix* mat_mult(matrix* A, matrix* B){
     for (size_t i = 0; i < A->rows; i++){
         for (size_t k = 0; k < A->cols; k++){
             float x = A->data[IDX(A, i, k)];
+
+            float* c_row = &C->data[i * C->cols];
+            float* b_row = &B->data[k * B->cols];
+
             for (size_t j = 0; j < B->cols; j++){
-                C->data[IDX(C, i, j)] += x * B->data[IDX(B, k, j)];
+                c_row[j] += x * b_row[j];
             }
         }
     }
@@ -63,9 +67,9 @@ matrix* mat_tp(matrix* mat){
     matrix* tp = mat_make(c, r);
     if (tp == NULL) return NULL;
 
-    for (size_t i = 0; i < c; i++){
-        for (size_t j = 0; j < r; j++){
-            mat_set(tp, i, j, mat->data[IDX(mat, j, i)]);
+    for (size_t i = 0; i < r; i++){
+        for (size_t j = 0; j < c; j++){
+            tp->data[j * r + i] = mat->data[i * c + j];
         }
     }
 
@@ -83,7 +87,7 @@ matrix* mat_copy(matrix* mat){
     return cp;
 }
 
-matrix* mat_add(matrix* A, matrix* B){
+matrix* mat_add(matrix* restrict A, matrix* restrict B){
     if (A->cols != B->cols || A->rows != B->rows) return NULL;
 
     size_t c = A->cols;
@@ -98,7 +102,7 @@ matrix* mat_add(matrix* A, matrix* B){
     return C;
 }
 
-matrix* mat_sub(matrix* A, matrix* B){
+matrix* mat_sub(matrix* restrict A, matrix* restrict B){
     if (A->cols != B->cols || A->rows != B->rows) return NULL;
 
     size_t c = A->cols;
@@ -113,7 +117,7 @@ matrix* mat_sub(matrix* A, matrix* B){
     return C;
 }
 
-matrix* mat_elem_mult(matrix* A, matrix* B){
+matrix* mat_elem_mult(matrix* restrict A, matrix* restrict B){
     if (A->cols != B->cols || A->rows != B->rows) return NULL;
 
     size_t c = A->cols;
